@@ -61,13 +61,13 @@ export const LOOKS = [
 
 export const FAQ = [
   ['How does 90-minute delivery work?', 'Order on the app and a rider brings it from a store near you. Add your pincode in the app to see if 90-minute delivery reaches you.'],
-  ['Can I return or exchange?', 'Yes. Book a return or exchange from the app within 7 days of delivery and we pick it up from your door.'],
+  ['Can I return or exchange?', 'Yes, within 4 days of delivery, unused and with tags. We pick it up where available, and refunds go to your Khush Wallet.'],
   ['How can I pay?', 'UPI, debit and credit cards, or cash on delivery.'],
   ['Do both pieces of a couple look come together?', 'Yes. Pick a size for each of you and both pieces arrive in the same order.'],
   ['Do I need an account to order?', 'Sign in with your phone number and a one-time code. No password needed.'],
 ]
 
-export const TICKER = ['90-minute delivery', 'Custom designed', '7-day easy returns', 'UPI · Cards · Cash on delivery', 'New drops every week']
+export const TICKER = ['90-minute delivery', 'Custom designed', '4-day easy returns', 'UPI · Cards · Cash on delivery', 'New drops every week']
 
 export const STORE = {
   play: 'https://play.google.com/store/apps/details?id=com.khushpehno.app',

@@ -395,7 +395,7 @@ function App_() {
       <div className="wrap app__in">
         <div className="app__copy">
           <Reveal><Label light>The KHUSH app</Label><h2 className="h2 h2--xl">THE WHOLE STORE IN YOUR POCKET</h2></Reveal>
-          <Reveal delay={0.1}><p className="lead lead--light">Sign in with your phone number, save what you love to your wishlist and track every order live. Returns are booked from the app within 7 days.</p></Reveal>
+          <Reveal delay={0.1}><p className="lead lead--light">Sign in with your phone number, save what you love to your wishlist and track every order live. Returns are booked from the app within 4 days of delivery.</p></Reveal>
           <Reveal delay={0.15} className="btnrow"><Btn variant="light" href={STORE.play}>Get it on Google Play</Btn><Btn variant="ghost-light" href={STORE.ios}>App Store</Btn></Reveal>
         </div>
         <div className="app__phones">
