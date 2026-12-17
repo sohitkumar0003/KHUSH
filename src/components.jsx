@@ -90,7 +90,7 @@ export function TextLink({ to, children, light }) {
 }
 
 export function Tag90() {
-  return <span className="tag90"><Icon name="bolt" size={12} /> 90 MIN</span>
+  return <span className="tag90"><Icon name="bolt" size={12} /><span className="tag90__t">90 MIN</span></span>
 }
 
 export function Price({ p, big }) {
