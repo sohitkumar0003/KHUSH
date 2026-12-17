@@ -691,3 +691,20 @@
   .wishcard__add .btn { font-size: 12px; gap: 6px; padding-block: 12px; white-space: nowrap; }
   .wishcard__add .btn svg { display: none; }
 }
+.soldout-list { display: flex; flex-direction: column; gap: 24px; }
+.soldout-list .pcard__media img { filter: grayscale(0.6); opacity: 0.8; }
+.banner + .listing, .edit-hero + .listing { padding-top: clamp(28px, 3vw, 48px); }
+
+/* rails start on the page edge line, not flush to the screen */
+.rail, .fresh__grid, .looksgrid--rail, .account__menu nav, .policy-chips { scroll-padding-inline: var(--pad); }
+/* big display headings size to their own box, not the screen */
+.sale__panel, .edit__copy { container-type: inline-size; }
+.sale__big, .sale__big:where(*) { font-size: min(17.5cqi, 184px); }
+.edit__h { font-size: min(33cqi, 250px); }
+@media (max-width: 760px) { .sale__big { font-size: min(17.5cqi, 184px); } .edit__h { font-size: min(33cqi, 150px); } }
+@media (max-width: 480px) {
+  .card--row:has(.btn) { flex-direction: column; align-items: stretch; }
+  .card--row:has(.btn) .btn { justify-content: center; }
+}
+@media (max-width: 760px) { .blog-feature .h2 { font-size: clamp(30px, 9vw, 40px); } .post .h3 { font-size: 24px; } }
+@media (max-width: 760px) { .ordercard__head .btnrow { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }

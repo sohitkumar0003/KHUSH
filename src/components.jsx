@@ -120,6 +120,7 @@ export function ProductCard({ p, badge = 'tag', dark, save, sizes = '(max-width:
         <img src={p.img} srcSet={`${p.imgSm} 560w, ${p.img} 1100w`} sizes={sizes} alt={p.name} loading="lazy" />
         {badge === 'tag' && <Tag90 />}
         {badge === 'pct' && <span className="pcard__pct">−{off(p)}%</span>}
+        {badge === 'sold' && <span className="badge">Sold out</span>}
       </Link>
       {!dark && <WishButton id={p.id} />}
       <Link to={`/product/${p.slug}`} className="pcard__meta">

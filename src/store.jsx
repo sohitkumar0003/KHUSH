@@ -90,6 +90,17 @@ export function StoreProvider({ children }) {
 export const useStore = () => useContext(Ctx)
 
 /** Minutes-based status for the live tracking demo (90-minute delivery). */
+// Demo delivery time: 90-minute orders land 90 minutes after placing, standard orders after 3 days.
+// The return or exchange window stays open for 4 days after delivery (KHUSH return policy).
+export function returnWindow(order, now = Date.now()) {
+  const deliveredAt = order.at + (order.delivery === '90' ? 90 * 60000 : 3 * 86400000)
+  const closes = deliveredAt + 4 * 86400000
+  const fmt = (d) => new Date(d).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
+  if (now < deliveredAt) return { open: false, why: 'Returns and exchanges open once the order is delivered.', closes: fmt(closes) }
+  if (now > closes) return { open: false, why: `The 4-day return window closed on ${fmt(closes)}.` }
+  return { open: true, closes: fmt(closes) }
+}
+
 export function orderStage(order, now = Date.now()) {
   if (order.delivery !== '90') return 0
   const m = (now - order.at) / 60000

@@ -74,7 +74,7 @@ export function Bag() {
                       <span>{l.qty}</span>
                       <button aria-label="Increase" onClick={() => setQty(l.key, l.qty + 1)}><Icon name="plus" size={16} /></button>
                     </div>
-                    {!l.couple && <button className="linkbtn" onClick={() => { if (user) { toggleWish(l.id); remove(l.key) } else openAuth('wishlist') }}>Move to wishlist</button>}
+                    {!l.couple && <button className="linkbtn" onClick={() => { if (user) { toggleWish(l.id); remove(l.key) } else openAuth('wishlist', () => { toggleWish(l.id); remove(l.key) }) }}>Move to wishlist</button>}
                     <button className="linkbtn" onClick={() => remove(l.key)}>Remove</button>
                   </div>
                 </div>

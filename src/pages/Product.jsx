@@ -31,14 +31,16 @@ export function DeliveryCheck({ both }) {
   const { pincode, setPincode } = useStore()
   const [pin, setPin] = useState(pincode)
   const [checked, setChecked] = useState(pincode)
+  const [pinErr, setPinErr] = useState('')
   const ok = ninetyMin(checked)
   return (
     <div className="delivery-box">
-      <form className="delivery-box__form" onSubmit={(e) => { e.preventDefault(); if (/^\d{6}$/.test(pin)) { setChecked(pin); setPincode(pin) } }}>
+      <form className="delivery-box__form" onSubmit={(e) => { e.preventDefault(); if (/^[1-9]\d{5}$/.test(pin)) { setChecked(pin); setPincode(pin); setPinErr('') } else setPinErr('Enter a valid 6-digit pincode') }}>
         <Icon name="pin" size={18} />
-        <input inputMode="numeric" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder="Enter pincode" aria-label="Pincode" />
+        <input inputMode="numeric" maxLength={6} value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); setPinErr('') }} placeholder="Enter pincode" aria-label="Pincode" aria-invalid={!!pinErr} />
         <button type="submit">Check</button>
       </form>
+      {pinErr && <p className="field__err" role="alert">{pinErr}</p>}
       {checked && (ok ? (
         <div className="dopt is-on"><Icon name="bolt" size={18} /><div><b>{both ? 'Both pieces in 90 minutes' : '90-minute delivery'} to {checked}</b><span>Packed at a store near you · ₹49 delivery fee</span></div></div>
       ) : (
@@ -48,6 +50,15 @@ export function DeliveryCheck({ both }) {
       <div className="dopt"><Icon name="truck" size={18} /><div><b>Standard delivery across India</b><span>Processed in 1–2 business days</span></div></div>
     </div>
   )
+}
+
+function NotifyMe({ id }) {
+  const { user, openAuth } = useStore()
+  const key = 'khush:notify'
+  const [on, setOn] = useState(() => JSON.parse(localStorage.getItem(key) || '[]').includes(id))
+  const save = () => { const l = JSON.parse(localStorage.getItem(key) || '[]'); if (!l.includes(id)) localStorage.setItem(key, JSON.stringify([...l, id])); setOn(true) }
+  if (on) return <p className="note"><Icon name="check" size={18} />We'll message you{user?.phone ? ` on +91 ${user.phone}` : ''} when it's back.</p>
+  return <Btn variant="ghost" icon="bell" full onClick={() => (user ? save() : openAuth('notify', save))}>Notify me</Btn>
 }
 
 export function Reviews() {
@@ -102,7 +113,7 @@ export default function Product() {
             {p.desc && <p className="lead">{p.desc}</p>}
             {p.colour && <p className="pdp__colour">Colour: <b>{p.colour}</b></p>}
             {p.soldOut ? (
-              <div className="soldout"><b>Sold out in every size</b><span>Tap Notify me and we'll tell you the moment it's back.</span><Btn variant="ghost" icon="bell" full>Notify me</Btn></div>
+              <div className="soldout"><b>Sold out in every size</b><span>Tap Notify me and we'll tell you the moment it's back.</span><NotifyMe id={p.id} /></div>
             ) : (
               <>
                 <SizePicker sizes={p.sizes} value={size} onChange={(s) => { setSize(s); setErr('') }} error={err} chart={!!p.chart} onChart={() => setChart(true)} />

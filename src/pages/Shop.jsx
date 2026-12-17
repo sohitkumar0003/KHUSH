@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { LIVE, CATEGORIES, EDIT, byId, img } from '../data'
+import { LIVE, PRODUCTS, CATEGORIES, EDIT, byId, img } from '../data'
 import { Icon, Label, ProductCard, Crumbs, Btn, Reveal } from '../components'
 import { Modal } from '../overlays'
 
@@ -60,6 +60,7 @@ export default function Shop({ mode = 'all' }) {
     .filter((p) => !f.off || (1 - p.price / p.mrp) * 100 >= +f.off)
     .sort(sorters[f.sort]), [searched, f.g, f.cat, f.size, f.max, f.off, f.sort])
   const counts = useMemo(() => Object.fromEntries(CATEGORIES.map((c) => [c, searched.filter((p) => p.cat === c && (!f.g || p.gender === f.g)).length])), [searched, f.g])
+  const sold = mode === 'all' && f.cat ? PRODUCTS.filter((p) => p.soldOut && p.cat === f.cat && (!f.g || p.gender === f.g)) : []
   const active = ['g', 'cat', 'size', 'max', 'off'].filter((k) => f[k]).length
 
   const title = mode === 'sale' ? 'Sale' : mode === 'edit' ? 'The Winter Edit' : mode === 'search' ? `“${f.q}”` : f.g === 'women' ? 'Women' : f.g === 'men' ? 'Men' : 'Shop all'
@@ -103,7 +104,7 @@ export default function Shop({ mode = 'all' }) {
           <Crumbs items={[['Home', '/'], [mode === 'search' ? 'Search' : 'Shop', mode === 'search' ? null : '/shop'], ...(f.g && mode !== 'search' ? [[title]] : [])]} />
           <div className="list-head__row">
             <h1 className="list-head__h">{mode === 'search' ? <>Results for {title}</> : title}</h1>
-            <p><b>{list.length} {list.length === 1 ? 'piece' : 'pieces'}</b><span>Every piece ready in 90 minutes</span></p>
+            <p>{list.length === 0 && sold.length ? <><b>Sold out for now</b><span>Back with the next drop</span></> : <><b>{list.length} {list.length === 1 ? 'piece' : 'pieces'}</b><span>Every piece ready in 90 minutes</span></>}</p>
           </div>
         </section>
       )}
@@ -123,7 +124,13 @@ export default function Shop({ mode = 'all' }) {
               )}
             </div>
           </div>
-          {list.length === 0 ? (
+          {list.length === 0 && sold.length > 0 ? (
+            <div className="soldout-list">
+              <p className="lead">The {f.cat.toLowerCase()} drop sold out. It comes back with the next festive release.</p>
+              <div className="grid4">{sold.map((p) => <ProductCard key={p.id} p={p} badge="sold" sizes="(max-width: 760px) 46vw, 20vw" />)}</div>
+              <div className="btnrow mt"><Btn to="/couple">Shop couple looks</Btn><Btn variant="ghost" onClick={clear} icon={null}>See all pieces</Btn></div>
+            </div>
+          ) : list.length === 0 ? (
             <div className="none"><p className="lead">No pieces match these filters.</p><Btn variant="ghost" onClick={clear} icon="close">Clear filters</Btn></div>
           ) : (
             <div className="grid4">

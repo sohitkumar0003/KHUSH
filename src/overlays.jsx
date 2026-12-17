@@ -67,6 +67,7 @@ export function Drawer({ open, onClose, label, children, width = 460 }) {
 
 const REASONS = {
   wishlist: ['Your wishlist', 'Log in to save the pieces you love and see them on any device.'],
+  notify: ['Get back-in-stock alerts', 'Log in and we will message you the moment this piece is back.'],
   bag: ['Your bag', 'Log in to see your bag and check out with 90-minute delivery.'],
   checkout: ['Checkout', 'Log in to check out. We use your number for delivery updates.'],
   account: ['Welcome to KHUSH', 'Log in or create an account with your phone number. No password needed.'],

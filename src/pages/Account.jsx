@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom'
 import { byId, inr } from '../data'
 import { Icon, Label, Btn, Radio, Field, Empty, ProductCard, Price, WishButton } from '../components'
-import { useStore, orderStage } from '../store'
+import { useStore, orderStage, returnWindow } from '../store'
 import { useRequireUser } from './Orders'
 
 const MENU = [['bag', 'My orders', '/account/orders'], ['heart', 'Wishlist', '/wishlist'], ['wallet', 'Khush Wallet', '/account/wallet'], ['pin', 'Saved addresses', '/account/addresses'], ['user', 'Profile', '/account/profile']]
@@ -41,15 +41,18 @@ export function MyOrders() {
         <Empty icon="bag" title="No orders yet" text="Orders you place on this device show up here."><Btn to="/shop">Start shopping</Btn></Empty>
       ) : orders.map((o) => {
         const live = o.delivery === '90' && orderStage(o) < 3
+        const rw = returnWindow(o)
+        const delivered = rw.open || !rw.closes
         return (
           <div key={o.id} className={'ordercard' + (live ? ' is-live' : '')}>
             <div className="row-between ordercard__head">
-              <div><Label>Order #{o.id}</Label><p><span className={'status' + (live ? ' is-live' : '')}>{live ? 'On the way' : o.request ? `${o.request.type} requested` : 'Placed'}</span> {new Date(o.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {inr(o.totals.pay)}</p></div>
+              <div><Label>Order #{o.id}</Label><p><span className={'status' + (live ? ' is-live' : '')}>{live ? 'On the way' : o.request ? `${o.request.type} requested` : delivered ? 'Delivered' : 'Placed'}</span> {new Date(o.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {inr(o.totals.pay)}</p></div>
               <div className="btnrow">
                 <Btn to={`/track/${o.id}`} variant={live ? 'solid' : 'ghost'}>Track</Btn>
-                {!o.request && <Btn to={`/account/returns/${o.id}`} variant="ghost" icon="ret">Return or exchange</Btn>}
+                {!o.request && returnWindow(o).open && <Btn to={`/account/returns/${o.id}`} variant="ghost" icon="ret">Return or exchange</Btn>}
               </div>
             </div>
+            {!o.request && <p className="muted small">{rw.open ? `Return or exchange until ${rw.closes}` : rw.why}</p>}
             {o.lines.map((l) => <div key={l.key} className="summary__item"><img src={l.img} alt="" /><div><b>{l.name}</b><span>{l.variant} · Qty {l.qty}</span></div><b>{inr(l.price * l.qty)}</b></div>)}
           </div>
         )
@@ -135,7 +138,7 @@ export function Addresses() {
             <p>{a.name}<br />{a.line1}, {a.line2}<br />{a.city}, {a.state} {a.pin}</p>
             <div className="btnrow">
               {!a.def && <button className="linkbtn" onClick={() => setAddresses(addresses.map((x) => ({ ...x, def: x.id === a.id })))}>Make default</button>}
-              <button className="linkbtn" onClick={() => setAddresses(addresses.filter((x) => x.id !== a.id))}>Remove</button>
+              <button className="linkbtn" onClick={() => { if (window.confirm(`Remove the ${a.label} address (${a.line2}, ${a.city})?`)) { const rest = addresses.filter((x) => x.id !== a.id); if (a.def && rest[0]) rest[0] = { ...rest[0], def: true }; setAddresses(rest) } }}>Remove</button>
             </div>
           </div>
         ))}
@@ -166,6 +169,8 @@ export function ReturnRequest() {
   const [reason, setReason] = useState('Size too small')
   const [done, setDone] = useState(false)
   if (!o) return <Shell title="Return or exchange"><Empty icon="ret" title="Order not found" text="Pick an order from My orders."><Btn to="/account/orders">My orders</Btn></Empty></Shell>
+  const win = returnWindow(o)
+  if (!o.request && !win.open) return <Shell title="Return or exchange"><Empty icon="ret" title="Not open yet" text={`${win.why}${win.closes ? ` You can request one until ${win.closes}.` : ''}`}><Btn to="/account/orders">Back to my orders</Btn></Empty></Shell>
   const l = o.lines.find((x) => x.key === line)
   const p = l && !l.couple ? byId(l.id) : null
   if (done || o.request) {
@@ -177,7 +182,7 @@ export function ReturnRequest() {
   }
   return (
     <Shell title="Return or exchange">
-      <p className="muted">Order #{o.id} · Returns and exchanges are accepted within 4 days of delivery, unused and with tags. One exchange per item.</p>
+      <p className="muted">Order #{o.id} · Open until {win.closes}. Items must be unused and with tags. One exchange per item.</p>
       <div className="card"><h2 className="card__h">1 · Item</h2>
         {o.lines.map((x) => <button key={x.key} className={'opt' + (line === x.key ? ' is-on' : '')} onClick={() => setLine(x.key)}><Radio on={line === x.key} /><img className="opt__img" src={x.img} alt="" /><span className="opt__t"><b>{x.name}</b><span>{x.variant}</span></span></button>)}
       </div>
@@ -200,7 +205,7 @@ export function ReturnRequest() {
 
 export function Wishlist() {
   const user = useRequireUser('wishlist')
-  const { wish, add } = useStore()
+  const { wish, add, toggleWish } = useStore()
   const [sizes, setSizes] = useState({})
   if (!user) return <div className="page"><Empty icon="heart" title="Log in to see your wishlist" text="Save the pieces you love and see them on any device." /></div>
   const items = wish.map(byId).filter(Boolean)
@@ -224,7 +229,7 @@ export function Wishlist() {
                   <select value={sizes[p.id] || ''} onChange={(e) => setSizes({ ...sizes, [p.id]: e.target.value })} aria-label={`Size for ${p.name}`}>
                     <option value="">Size</option>{p.sizes.map((s) => <option key={s}>{s}</option>)}
                   </select>
-                  <Btn icon="bag" disabled={!sizes[p.id]} onClick={() => add({ id: p.id, size: sizes[p.id] })}>Move to bag</Btn>
+                  <Btn icon="bag" disabled={!sizes[p.id]} onClick={() => { add({ id: p.id, size: sizes[p.id] }); toggleWish(p.id) }}>Move to bag</Btn>
                 </div>
               )}
             </div>
